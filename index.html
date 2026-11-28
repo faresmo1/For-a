@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>للكوين أش ✨</title>
+
+  <!-- Google Fonts: Cairo & Tajawal for modern, cute Arabic typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            plum: '#2E253A',
+            plumSoft: '#6D5E7E',
+            lavender: '#B57EDC',
+            roseSoft: '#E07A9A',
+            champagne: '#D9A74A',
+            cardBorder: '#F2E6F7',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base background gradient & smooth rendering */
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      color: #2E253A;
+      background: linear-gradient(145deg, #FFFDF9 0%, #FBF5FF 50%, #FFF5F8 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Frosted glassmorphism card */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid #F2E6F7;
+      box-shadow: 0 18px 45px -12px rgba(181, 126, 220, 0.16), 0 4px 16px -4px rgba(224, 122, 154, 0.08);
+    }
+
+    /* Primary cute glowing gradient button */
+    .btn-primary {
+      background: linear-gradient(135deg, #E07A9A 0%, #B57EDC 100%);
+      box-shadow: 0 10px 25px -6px rgba(181, 126, 220, 0.45);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, opacity 0.2s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 14px 30px -6px rgba(181, 126, 220, 0.55);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .btn-primary:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Soft pastel floating animations for background stars */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(6deg); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.92); }
+      50% { opacity: 0.9; transform: scale(1.12); }
+    }
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes pageEnter {
+      0% { opacity: 0; transform: translateY(18px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4); opacity: 0; }
+    }
+
+    .animate-float {
+      animation: floatSlow 7s ease-in-out infinite;
+    }
+    .animate-twinkle {
+      animation: twinkle 4.5s ease-in-out infinite;
+    }
+    .animate-crown {
+      animation: gentleBounce 3.2s ease-in-out infinite;
+    }
+    .page-enter {
+      animation: pageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Smooth accordion reveal for sub-options */
+    .sub-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s ease, opacity 0.3s ease;
+      opacity: 0;
+    }
+    .sub-panel.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .sub-panel-inner {
+      overflow: hidden;
+    }
+
+    /* Dodging No button smooth transition */
+    #noBtn {
+      transition: left 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  top 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  transform 0.18s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Custom subtle input focus */
+    .cute-input {
+      background: rgba(255, 253, 249, 0.9);
+      border: 1.5px solid #EADCF4;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cute-input:focus {
+      outline: none;
+      border-color: #B57EDC;
+      box-shadow: 0 0 0 4px rgba(181, 126, 220, 0.14);
+    }
+
+    /* Ticket dashed divider */
+    .ticket-divider {
+      border-top: 2px dashed #EBDDF5;
+      position: relative;
+    }
+    .ticket-divider::before,
+    .ticket-divider::after {
+      content: '';
+      position: absolute;
+      top: -11px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #FCF7FE;
+      border: 1.5px solid #F2E6F7;
+    }
+    .ticket-divider::before { right: -34px; }
+    .ticket-divider::after { left: -34px; }
+
+    /* Confetti particle */
+    .confetti-star {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col min-h-screen selection:bg-purple-100 selection:text-plum">
+
+  <!-- =========================================================
+       DECORATIVE BACKGROUND STARS (Airy, Uncluttered Motif)
+  ========================================================== -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <!-- Soft pastel radial glows -->
+    <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-purple-200/25 blur-3xl"></div>
+    <div class="absolute top-1/2 -left-24 w-72 h-72 rounded-full bg-pink-200/25 blur-3xl"></div>
+    <div class="absolute -bottom-24 right-1/4 w-64 h-64 rounded-full bg-amber-100/35 blur-3xl"></div>
+
+    <!-- Delicate 4-point SVG Sparkles -->
+    <svg class="absolute top-10 right-8 w-7 h-7 text-champagne/70 animate-twinkle" style="animation-delay: 0s;" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z"/>
+    </svg>
+    <svg class="absolute top-28 left-7 w-5 h-5 text-lavender/65 animate-float" style="animation-delay: 1.2s;" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10L12 2Z"/>
+    </svg>
+    <svg class="absolute bottom-32 right-10 w-6 h-6 text-roseSoft/55 animate-float" style="animation-delay: 2.4s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5l2.7 5.8 6.3.7-4.7 4.4 1.3 6.2L12 16.5l-5.6 3.1 1.3-6.2L3 9l6.3-.7L12 2.5z"/>
+    </svg>
+    <svg class="absolute bottom-20 left-10 w-5 h-5 text-champagne/60 animate-twinkle" style="animation-delay: 1.8s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.1 6.9L21 12l-6.9 2.1L12 21l-2.1-6.9L3 12l6.9-2.1L12 3z"/>
+    </svg>
+
+    <!-- Subtle WhatsApp-style Star Emojis (Spaced gently) -->
+    <span class="absolute top-16 left-1/4 text-lg opacity-55 animate-float" style="animation-delay: 0.6s;">✨</span>
+    <span class="absolute top-1/3 right-5 text-base opacity-45 animate-twinkle" style="animation-delay: 2.1s;">⭐</span>
+    <span class="absolute bottom-1/3 left-5 text-lg opacity-50 animate-float" style="animation-delay: 3.1s;">💫</span>
+    <span class="absolute bottom-14 right-1/3 text-base opacity-50 animate-twinkle" style="animation-delay: 0.9s;">🌟</span>
+  </div>
+
+  <!-- =========================================================
+       TOP PROGRESS BAR (Visible on Pages 2 & 3)
+  ========================================================== -->
+  <header id="stepHeader" class="relative z-10 w-full max-w-md mx-auto pt-5 px-5 hidden">
+    <div class="flex items-center justify-between text-xs font-semibold text-plumSoft mb-2">
+      <span id="stepLabel">الخطوة 1 من 2</span>
+      <span class="text-champagne">للكوين أش 👑</span>
+    </div>
+    <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden border border-cardBorder">
+      <div id="stepProgressBar" class="h-full rounded-full transition-all duration-500" style="width: 50%; background: linear-gradient(90deg, #E07A9A, #B57EDC);"></div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN CONTAINER
+  ========================================================== -->
+  <main class="relative z-10 flex-1 flex items-center justify-center w-full px-4 py-6 sm:py-10">
+    <div class="w-full max-w-md">
+
+      <!-- =======================================================
+           PAGE 1: THE APOLOGY ("آسف يا أش ✨")
+      ======================================================== -->
+      <section id="page1" class="glass-card rounded-3xl p-6 sm:p-8 text-center page-enter">
+        <!-- Cute floating crown & star badge -->
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-pink-50 via-purple-50 to-amber-50 border border-cardBorder shadow-sm mb-5 animate-crown">
+          <div class="relative flex items-center justify-center">
+            <span class="text-4xl">👑</span>
+            <span class="absolute -top-2 -right-3 text-base">✨</span>
+          </div>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-plum mb-3 tracking-tight">
+          آسف يا أش <span class="inline-block">✨</span>
+        </h1>
+
+        <p class="font-tajawal text-base sm:text-lg text-plumSoft leading-relaxed mb-6 px-1">
+          عارفة إن زعلك غالي وميهونش عليا أبداً.. أنا آسف بجد ومش عايزك تزعلي مني ومش هعمل كده تاني 🌟
+        </p>
+
+        <div class="inline-block px-4 py-2 rounded-2xl bg-purple-50/70 border border-purple-100/80 mb-7">
+          <p class="text-sm sm:text-base font-bold text-plum">
+            قبلتي الاعتذار يا كوين؟ 🥺✨
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col gap-3.5 items-center justify-center">
+          <button
+            id="yesBtn"
+            type="button"
+            class="btn-primary w-full py-3.5 px-6 rounded-2xl text-white font-bold text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>أيوة، مسامحاك</span>
+            <span>✨</span>
+          </button>
+
+          <!-- Wrapper to preserve initial space before No button starts dodging -->
+          <div id="noBtnPlaceholder" class="w-full flex justify-center min-h-[52px] items-center">
+            <button
+              id="noBtn"
+              type="button"
+              tabindex="-1"
+              class="w-full py-3 px-5 rounded-2xl bg-white/90 border border-purple-100 text-plumSoft font-semibold text-sm sm:text-base shadow-sm cursor-pointer"
+            >
+              لأ، لسه زعلانة 😤
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           PAGE 2: HOW TO MAKE IT UP ("هنصالح الكوين إزاي؟ 👑✨")
+      ======================================================== -->
+      <section id="page2" class="glass-card rounded-3xl p-5 sm:p-7 hidden">
+        <div class="text-center mb-5">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-plum mb-2">
+            هنصالح الكوين إزاي؟ 👑✨
+          </h2>
+          <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50/90 border border-amber-200/60 text-xs sm:text-sm font-semibold text-amber-800">
+            <span>اختاري حاجة واحدة بس (وعد تتنفذ بالحرف! ✨)</span>
+          </div>
+        </div>
+
+        <!-- 3 Main Interactive Option Cards (Strict Single Selection) -->
+        <div class="space-y-3.5 mb-6" id="mainOptionsList">
+
+          <!-- OPTION 1: FOOD -->
+          <div
+            data-option="food"
+            class="option-card rounded-2xl border-2 border-cardBorder bg-white/80 transition-all duration-300 overflow-hidden"
+          >
+            <button
+              type="button"
+              onclick="selectMainOption('food')"
+              class="w-full p-4 flex items-center justify-between text-right focus:outline-none"
+            >
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-pink-50 border border-pink-100 flex items-center justify-center text-2xl shrink-0">
+                  🍽️
+                </div>
+                <div>
+                  <h3 class="font-bold text-base sm:text-lg text-plum">أكلة حلوة</h3>
+                  <p class="text-xs text-plumSoft font-tajawal">سوشي، شاورما، بيتزا أو اللي نفسك فيه</p>
+                </div>
+              </div>
+              <div class="option-radio w-6 h-6 rounded-full border-2 border-purple-200 flex items-center justify-center shrink-0 transition-colors">
+                <div class="w-3 h-3 rounded-full bg-lavender scale-0 transition-transform duration-200"></div>
+              </div>
+            </button>
+
+            <!-- Food Sub-options -->
+            <div class="sub-panel" id="sub-food">
+              <div class="sub-panel-inner px-4 pb-4">
+                <div class="pt-3 border-t border-purple-50 space-y-3.5">
+                  <p class="text-xs font-bold text-plumSoft">نفسك في إيه؟ ✨</p>
+                  <div class="grid grid-cols-2 gap-2.5" id="foodPills">
+                    <button type="button" data-food="سوشي 🍣" onclick="selectFoodType('سوشي 🍣', this)" class="food-pill py-2.5 px-3 rounded-xl border border-purple-100 bg-purple-50/40 text-sm font-semibold text-plum transition-all hover:border-lavender">
+                      سوشي 🍣
+                    </button>
+                    <button type="button" data-food="شاورما 🌯" onclick="selectFoodType('شاورما 🌯', this)" class="food-pill py-2.5 px-3 rounded-xl border border-purple-100 bg-purple-50/40 text-sm font-semibold text-plum transition-all hover:border-lavender">
+                      شاورما 🌯
+                    </button>
+                    <button type="button" data-food="بيتزا 🍕" onclick="selectFoodType('بيتزا 🍕', this)" class="food-pill py-2.5 px-3 rounded-xl border border-purple-100 bg-purple-50/40 text-sm font-semibold text-plum transition-all hover:border-lavender">
+                      بيتزا 🍕
+                    </button>
+                    <button type="button" data-food="Something else ✨" onclick="selectFoodType('Something else ✨', this)" class="food-pill py-2.5 px-3 rounded-xl border border-purple-100 bg-purple-50/40 text-sm font-semibold text-plum transition-all hover:border-lavender">
+                      Something else ✨
+                    </button>
+                  </div>
+
+                  <!-- Custom food input when Something else is selected -->
+                  <div id="customFoodWrap" class="hidden">
+                    <label for="customFoodInput" class="block text-xs font-bold text-plumSoft mb-1.5">نفسك تاكلي إيه؟ 😋</label>
+                    <input
+                      id="customFoodInput"
+                      type="text"
+                      placeholder="اكتبي الأكلة اللي في بالك..."
+                      oninput="validatePage2()"
+                      class="cute-input w-full rounded-xl px-3.5 py-2.5 text-sm text-plum"
+                    />
+                  </div>
+
+                  <!-- Restaurant input -->
+                  <div>
+                    <label for="restaurantInput" class="block text-xs font-bold text-plumSoft mb-1.5">اختاري المطعم اللي تحبيه ✨</label>
+                    <input
+                      id="restaurantInput"
+                      type="text"
+                      placeholder="اكتبي اسم المطعم هنا..."
+                      oninput="validatePage2()"
+                      class="cute-input w-full rounded-xl px-3.5 py-2.5 text-sm text-plum"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- OPTION 2: MOVIE -->
+          <div
+            data-option="movie"
+            class="option-card rounded-2xl border-2 border-cardBorder bg-white/80 transition-all duration-300 overflow-hidden"
+          >
+            <button
+              type="button"
+              onclick="selectMainOption('movie')"
+              class="w-full p-4 flex items-center justify-between text-right focus:outline-none"
+            >
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center text-2xl shrink-0">
+                  🎬
+                </div>
+                <div>
+                  <h3 class="font-bold text-base sm:text-lg text-plum">فيلم حلو</h3>
+                  <p class="text-xs text-plumSoft font-tajawal">اختاري الفيلم اللي عايزاه ونتفرج سوا</p>
+                </div>
+              </div>
+              <div class="option-radio w-6 h-6 rounded-full border-2 border-purple-200 flex items-center justify-center shrink-0 transition-colors">
+                <div class="w-3 h-3 rounded-full bg-lavender scale-0 transition-transform duration-200"></div>
+              </div>
+            </button>
+
+            <!-- Movie Sub-options -->
+            <div class="sub-panel" id="sub-movie">
+              <div class="sub-panel-inner px-4 pb-4">
+                <div class="pt-3 border-t border-purple-50 space-y-2.5">
+                  <p class="text-xs font-bold text-plumSoft mb-1">اختاري الفيلم 🍿</p>
+                  <button type="button" data-movie="مطلوب عائلياً 🍿" onclick="selectMovie('مطلوب عائلياً 🍿', this)" class="movie-pill w-full py-3 px-4 rounded-xl border border-purple-100 bg-purple-50/40 text-sm font-bold text-plum text-right flex items-center justify-between transition-all hover:border-lavender">
+                    <span>مطلوب عائلياً 🍿</span>
+                    <span class="movie-check opacity-0 text-lavender">✦</span>
+                  </button>
+                  <button type="button" data-movie="ولا كان على البال 💫" onclick="selectMovie('ولا كان على البال 💫', this)" class="movie-pill w-full py-3 px-4 rounded-xl border border-purple-100 bg-purple-50/40 text-sm font-bold text-plum text-right flex items-center justify-between transition-all hover:border-lavender">
+                    <span>ولا كان على البال 💫</span>
+                    <span class="movie-check opacity-0 text-lavender">✦</span>
+                  </button>
+                  <button type="button" data-movie="ليلة باظت خالص 🎬" onclick="selectMovie('ليلة باظت خالص 🎬', this)" class="movie-pill w-full py-3 px-4 rounded-xl border border-purple-100 bg-purple-50/40 text-sm font-bold text-plum text-right flex items-center justify-between transition-all hover:border-lavender">
+                    <span>ليلة باظت خالص 🎬</span>
+                    <span class="movie-check opacity-0 text-lavender">✦</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- OPTION 3: OUTING / CAFE -->
+          <div
+            data-option="outing"
+            class="option-card rounded-2xl border-2 border-cardBorder bg-white/80 transition-all duration-300 overflow-hidden"
+          >
+            <button
+              type="button"
+              onclick="selectMainOption('outing')"
+              class="w-full p-4 flex items-center justify-between text-right focus:outline-none"
+            >
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-2xl shrink-0">
+                  ☕
+                </div>
+                <div>
+                  <h3 class="font-bold text-base sm:text-lg text-plum">خروجة لذيذة</h3>
+                  <p class="text-xs text-plumSoft font-tajawal">نروح الكافيه الرايق اللي تحبيه</p>
+                </div>
+              </div>
+              <div class="option-radio w-6 h-6 rounded-full border-2 border-purple-200 flex items-center justify-center shrink-0 transition-colors">
+                <div class="w-3 h-3 rounded-full bg-lavender scale-0 transition-transform duration-200"></div>
+              </div>
+            </button>
+
+            <!-- Outing Sub-options -->
+            <div class="sub-panel" id="sub-outing">
+              <div class="sub-panel-inner px-4 pb-4">
+                <div class="pt-3 border-t border-purple-50">
+                  <label for="cafeInput" class="block text-xs font-bold text-plumSoft mb-1.5">اختاري الكافيه اللي تحبيه ☕✨</label>
+                  <input
+                    id="cafeInput"
+                    type="text"
+                    placeholder="اكتبي اسم الكافيه هنا..."
+                    oninput="validatePage2()"
+                    class="cute-input w-full rounded-xl px-3.5 py-2.5 text-sm text-plum"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Next Button -->
+        <button
+          id="page2NextBtn"
+          type="button"
+          disabled
+          onclick="goToPage(3)"
+          class="btn-primary w-full py-3.5 px-6 rounded-2xl text-white font-bold text-base flex items-center justify-center gap-2"
+        >
+          <span>التالي</span>
+          <span>✨</span>
+        </button>
+      </section>
+
+      <!-- =======================================================
+           PAGE 3: PICK DAY & TIME ("اختاري اليوم والساعة 🗓️⏰")
+      ======================================================== -->
+      <section id="page3" class="glass-card rounded-3xl p-6 sm:p-7 hidden">
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-purple-50 border border-cardBorder text-2xl mb-3">
+            🗓️
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-plum mb-1">
+            اختاري اليوم والساعة ⏰
+          </h2>
+          <p class="text-xs sm:text-sm text-plumSoft font-tajawal">
+            حددي الميعاد المناسب ليكي يا كوين ✨
+          </p>
+        </div>
+
+        <div class="space-y-4 mb-6">
+          <!-- Date Picker -->
+          <div>
+            <label for="dateInput" class="block text-sm font-bold text-plum mb-1.5">اليوم 🗓️</label>
+            <input
+              id="dateInput"
+              type="date"
+              oninput="validatePage3()"
+              class="cute-input w-full rounded-2xl px-4 py-3 text-sm sm:text-base text-plum font-semibold"
+            />
+          </div>
+
+          <!-- Time Picker -->
+          <div>
+            <label for="timeInput" class="block text-sm font-bold text-plum mb-1.5">الساعة ⏰</label>
+            <input
+              id="timeInput"
+              type="time"
+              oninput="validatePage3()"
+              class="cute-input w-full rounded-2xl px-4 py-3 text-sm sm:text-base text-plum font-semibold"
+            />
+          </div>
+
+          <!-- Optional Note -->
+          <div>
+            <label for="noteInput" class="block text-sm font-bold text-plum mb-1.5">أي طلبات تانية للكوين؟ <span class="text-plumSoft font-normal text-xs">(اختياري ✨)</span></label>
+            <textarea
+              id="noteInput"
+              rows="3"
+              placeholder="اكتبي أي حاجة نفسك فيها أو حابة تقوليهالي..."
+              class="cute-input w-full rounded-2xl px-4 py-3 text-sm text-plum resize-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onclick="goToPage(2)"
+            class="py-3.5 px-5 rounded-2xl bg-white border border-purple-100 text-plumSoft font-bold text-sm hover:bg-purple-50/50 transition-colors"
+          >
+            رجوع
+          </button>
+          <button
+            id="submitChoiceBtn"
+            type="button"
+            disabled
+            onclick="submitChoice()"
+            class="btn-primary flex-1 py-3.5 px-6 rounded-2xl text-white font-bold text-base flex items-center justify-center gap-2"
+          >
+            <span id="submitBtnText">تأكيد الاختيار ✨</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           PAGE 4: CONFIRMATION & DELIVERY ("تم يا كوين! 👑🌟")
+      ======================================================== -->
+      <section id="page4" class="glass-card rounded-3xl p-6 sm:p-7 text-center hidden overflow-hidden">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-amber-50 via-pink-50 to-purple-50 border border-cardBorder shadow-sm mb-4 animate-crown">
+          <span class="text-3xl">👑</span>
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-plum mb-1.5">
+          تم يا كوين! 🌟
+        </h2>
+        <p class="text-sm text-plumSoft font-tajawal mb-5">
+          أوامرك كلها هتتنفذ بالحرف.. ومستني اليوم ده بفارغ الصبر ✨
+        </p>
+
+        <!-- Cute Summary Ticket -->
+        <div class="rounded-2xl bg-gradient-to-b from-white to-purple-50/40 border border-cardBorder p-5 text-right shadow-sm mb-6">
+          <div class="flex items-center justify-between pb-3">
+            <span class="text-xs font-bold text-champagne tracking-wide">تذكرة الصلح الرسمية ✨</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-pink-50 text-roseSoft border border-pink-100">مؤكدة 💫</span>
+          </div>
+
+          <div class="ticket-divider my-3"></div>
+
+          <div class="space-y-3 text-sm pt-2">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-plumSoft font-semibold shrink-0">الاختيار:</span>
+              <span id="summaryChoice" class="font-bold text-plum text-left"></span>
+            </div>
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-plumSoft font-semibold shrink-0">التفاصيل:</span>
+              <span id="summaryDetails" class="font-bold text-plum text-left"></span>
+            </div>
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-plumSoft font-semibold shrink-0">الميعاد:</span>
+              <span id="summaryDateTime" class="font-bold text-plum text-left"></span>
+            </div>
+            <div id="summaryNoteRow" class="hidden pt-2 border-t border-purple-100/70">
+              <span class="block text-plumSoft font-semibold text-xs mb-1">ملاحظات الكوين:</span>
+              <p id="summaryNote" class="font-medium text-plum bg-white/80 rounded-xl p-2.5 border border-purple-50 text-xs leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Buttons -->
+        <div class="space-y-3">
+          <a
+            id="whatsappBtn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary w-full py-3.5 px-6 rounded-2xl text-white font-bold text-base flex items-center justify-center gap-2 no-underline"
+          >
+            <span>ابعتي اختيارك على واتساب</span>
+            <span>💌</span>
+          </a>
+
+          <button
+            type="button"
+            onclick="copySummary()"
+            class="w-full py-3 px-5 rounded-2xl bg-white border border-purple-100 text-plum font-bold text-sm hover:bg-purple-50/60 transition-colors flex items-center justify-center gap-2"
+          >
+            <span>نسخ التفاصيل</span>
+            <span>📋</span>
+          </button>
+        </div>
+
+        <p id="saveStatusText" class="text-[11px] text-plumSoft/75 mt-4 font-tajawal"></p>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- =========================================================
+       SUBTLE FOOTER WITH HIDDEN ADMIN TRIGGER
+  ========================================================== -->
+  <footer class="relative z-10 py-4 text-center">
+    <button
+      id="secretAdminTrigger"
+      type="button"
+      title="✨"
+      class="inline-flex items-center gap-1 text-xs text-plumSoft/50 hover:text-plumSoft/80 transition-colors px-3 py-1 rounded-full select-none"
+    >
+      <span>صُنع بحب لأش</span>
+      <span class="text-sm">✨</span>
+    </button>
+  </footer>
+
+  <!-- =========================================================
+       TOAST NOTIFICATION
+  ========================================================== -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-plum text-white text-xs sm:text-sm font-bold shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-3"
+  >
+    تم النسخ بنجاح ✨
+  </div>
+
+  <!-- =========================================================
+       HIDDEN ADMIN MODAL ("إجابات الكوين 👑")
+  ========================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-plum/40 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-lg max-h-[88vh] rounded-3xl flex flex-col overflow-hidden bg-white">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-cardBorder bg-purple-50/40">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">👑</span>
+          <h3 class="font-extrabold text-lg text-plum">إجابات الكوين</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeAdminModal()"
+          class="w-8 h-8 rounded-full bg-white border border-cardBorder text-plumSoft hover:text-plum flex items-center justify-center font-bold"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- WhatsApp Number Config -->
+        <div class="rounded-2xl bg-purple-50/50 border border-cardBorder p-4">
+          <label for="adminPhoneInput" class="block text-xs font-bold text-plum mb-1">
+            رقم واتسابك (بكود الدولة بدون +) 📱
+          </label>
+          <p class="text-[11px] text-plumSoft mb-2.5 font-tajawal">
+            مثال: 201012345678 — لما تحفظه، زرار واتساب عند أش هيفتح شاتك مباشرة!
+          </p>
+          <div class="flex gap-2">
+            <input
+              id="adminPhoneInput"
+              type="tel"
+              dir="ltr"
+              placeholder="2010XXXXXXXX"
+              class="cute-input flex-1 rounded-xl px-3.5 py-2 text-sm text-plum text-left"
+            />
+            <button
+              type="button"
+              onclick="saveAdminPhone()"
+              class="btn-primary px-4 py-2 rounded-xl text-white text-xs font-bold shrink-0"
+            >
+              حفظ ✨
+            </button>
+          </div>
+          <p id="adminPhoneStatus" class="text-[11px] text-plumSoft mt-1.5"></p>
+        </div>
+
+        <!-- Responses List -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-sm text-plum">الإجابات اللي وصلت 💌</h4>
+            <button
+              type="button"
+              onclick="loadResponses()"
+              class="text-xs font-bold text-lavender hover:underline flex items-center gap-1"
+            >
+              <span>تحديث</span>
+              <span>🔄</span>
+            </button>
+          </div>
+
+          <div id="adminResponsesList" class="space-y-3">
+            <p class="text-xs text-plumSoft text-center py-6">جاري تحميل الإجابات...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC + FIREBASE FIRESTORE INTEGRATION
+  ========================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      getDocs,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================
+    // STATE MANAGEMENT
+    // =========================================================
+    const state = {
+      mainOption: null,      // 'food' | 'movie' | 'outing'
+      subChoice: '',         // food pill or movie name
+      customFood: '',        // if 'Something else ✨'
+      place: '',             // restaurant or cafe
+      date: '',
+      time: '',
+      note: '',
+      savedWhatsAppPhone: '' // Fares's phone from Firestore settings
+    };
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let firebaseReady = false;
+    let unsubscribeResponses = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'ash-apology-app';
+
+    // =========================================================
+    // FIREBASE INITIALIZATION (Graceful degradation if offline)
+    // =========================================================
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          console.info('Firebase config not found; running in local/WhatsApp mode.');
+          return;
+        }
+        const firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // RULE 3: Authenticate BEFORE any Firestore operation
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        firebaseReady = true;
+        await fetchSavedPhone();
+      } catch (err) {
+        console.warn('Firebase initialization skipped or offline:', err);
+        firebaseReady = false;
+      }
+    }
+
+    async function fetchSavedPhone() {
+      if (!firebaseReady || !currentUser || !db) return;
+      try {
+        // RULE 1: Strict public path
+        const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+        const snap = await getDoc(configRef);
+        if (snap.exists() && snap.data().whatsappPhone) {
+          state.savedWhatsAppPhone = snap.data().whatsappPhone;
+          const phoneInput = document.getElementById('adminPhoneInput');
+          if (phoneInput) phoneInput.value = state.savedWhatsAppPhone;
+          updateWhatsAppLink();
+        }
+      } catch (err) {
+        console.warn('Could not fetch saved phone:', err);
+      }
+    }
+
+    // =========================================================
+    // PAGE 1: DODGING "NO" BUTTON & STAR CONFETTI
+    // =========================================================
+    const noLabels = [
+      "الزرار ده بايظ 😂",
+      "متحاوليش ✨",
+      "مش شغال والله 🙈",
+      "دوسي أيوة بقى 🥺",
+      "مستحيل تدوسي هنا ⭐"
+    ];
+    let noDodgeCount = 0;
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+
+    function dodgeNoButton(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      // Update playful label
+      noBtn.textContent = noLabels[noDodgeCount % noLabels.length];
+      noDodgeCount++;
+
+      // Move to fixed positioning on first dodge so it floats safely within viewport
+      if (noBtn.style.position !== 'fixed') {
+        const rect = noBtn.getBoundingClientRect();
+        noBtn.style.width = Math.min(rect.width, 220) + 'px';
+        noBtn.style.position = 'fixed';
+        noBtn.style.zIndex = '40';
+        noBtn.style.left = rect.left + 'px';
+        noBtn.style.top = rect.top + 'px';
+      }
+
+      // Compute safe random bounds inside the viewport
+      const btnWidth = noBtn.offsetWidth || 180;
+      const btnHeight = noBtn.offsetHeight || 48;
+      const pad = 20;
+      const maxX = Math.max(pad, window.innerWidth - btnWidth - pad);
+      const maxY = Math.max(pad, window.innerHeight - btnHeight - pad);
+
+      // Avoid landing right on top of the Yes button
+      const yesRect = yesBtn.getBoundingClientRect();
+      let nextX = pad;
+      let nextY = pad;
+
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const rx = pad + Math.random() * (maxX - pad);
+        const ry = pad + Math.random() * (maxY - pad);
+        const overlapsYes = !(
+          rx + btnWidth < yesRect.left - 12 ||
+          rx > yesRect.right + 12 ||
+          ry + btnHeight < yesRect.top - 12 ||
+          ry > yesRect.bottom + 12
+        );
+        if (!overlapsYes) {
+          nextX = rx;
+          nextY = ry;
+          break;
+        }
+        nextX = rx;
+        nextY = ry;
+      }
+
+      noBtn.style.left = `${nextX}px`;
+      noBtn.style.top = `${nextY}px`;
+      noBtn.style.transform = `rotate(${(Math.random() * 10 - 5).toFixed(1)}deg)`;
+    }
+
+    // Make "No" button completely unclickable across desktop & mobile touch
+    ['mouseenter', 'touchstart', 'pointerdown', 'click', 'focus'].forEach((evt) => {
+      noBtn.addEventListener(evt, dodgeNoButton, { passive: false });
+    });
+
+    // Gentle star confetti burst
+    function launchStarConfetti(originX, originY, count = 24) {
+      const symbols = ['✨', '⭐', '🌟', '💫', '✦'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'confetti-star';
+        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = `${originX}px`;
+        el.style.top = `${originY}px`;
+        el.style.fontSize = `${14 + Math.random() * 14}px`;
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const dist = 70 + Math.random() * 140;
+        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--ty', `${Math.sin(angle) * dist - 40}px`);
+        el.style.setProperty('--rot', `${(Math.random() * 360 - 180).toFixed(0)}deg`);
+
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+      }
+    }
+
+    yesBtn.addEventListener('click', (e) => {
+      const rect = yesBtn.getBoundingClientRect();
+      launchStarConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 26);
+
+      // Hide dodging No button cleanly before transitioning
+      noBtn.style.display = 'none';
+
+      setTimeout(() => {
+        goToPage(2);
+      }, 420);
+    });
+
+    // =========================================================
+    // MULTI-PAGE NAVIGATION
+    // =========================================================
+    window.goToPage = function(pageNum) {
+      const pages = [1, 2, 3, 4];
+      pages.forEach((n) => {
+        const el = document.getElementById(`page${n}`);
+        if (n === pageNum) {
+          el.classList.remove('hidden');
+          el.classList.remove('page-enter');
+          void el.offsetWidth; // trigger reflow for smooth animation
+          el.classList.add('page-enter');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      const stepHeader = document.getElementById('stepHeader');
+      const stepLabel = document.getElementById('stepLabel');
+      const stepBar = document.getElementById('stepProgressBar');
+
+      if (pageNum === 2) {
+        stepHeader.classList.remove('hidden');
+        stepLabel.textContent = 'الخطوة 1 من 2';
+        stepBar.style.width = '50%';
+      } else if (pageNum === 3) {
+        stepHeader.classList.remove('hidden');
+        stepLabel.textContent = 'الخطوة 2 من 2';
+        stepBar.style.width = '100%';
+      } else {
+        stepHeader.classList.add('hidden');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // =========================================================
+    // PAGE 2: STRICT SINGLE SELECTION LOGIC
+    // =========================================================
+    window.selectMainOption = function(optionKey) {
+      state.mainOption = optionKey;
+
+      // Reset sub-selections when switching main card
+      document.querySelectorAll('.option-card').forEach((card) => {
+        const key = card.getAttribute('data-option');
+        const subPanel = document.getElementById(`sub-${key}`);
+        const radioDot = card.querySelector('.option-radio > div');
+        const radioRing = card.querySelector('.option-radio');
+
+        if (key === optionKey) {
+          card.classList.add('border-lavender', 'bg-white', 'shadow-md');
+          card.classList.remove('border-cardBorder', 'bg-white/80');
+          subPanel.classList.add('open');
+          radioDot.classList.remove('scale-0');
+          radioDot.classList.add('scale-100');
+          radioRing.classList.add('border-lavender');
+          radioRing.classList.remove('border-purple-200');
+        } else {
+          card.classList.remove('border-lavender', 'bg-white', 'shadow-md');
+          card.classList.add('border-cardBorder', 'bg-white/80');
+          subPanel.classList.remove('open');
+          radioDot.classList.add('scale-0');
+          radioDot.classList.remove('scale-100');
+          radioRing.classList.remove('border-lavender');
+          radioRing.classList.add('border-purple-200');
+        }
+      });
+
+      validatePage2();
+    };
+
+    window.selectFoodType = function(foodLabel, btnEl) {
+      state.subChoice = foodLabel;
+      document.querySelectorAll('.food-pill').forEach((pill) => {
+        pill.classList.remove('bg-gradient-to-r', 'from-roseSoft', 'to-lavender', 'text-white', 'border-transparent', 'shadow-sm');
+        pill.classList.add('bg-purple-50/40', 'text-plum', 'border-purple-100');
+      });
+
+      btnEl.classList.remove('bg-purple-50/40', 'text-plum', 'border-purple-100');
+      btnEl.classList.add('bg-gradient-to-r', 'from-roseSoft', 'to-lavender', 'text-white', 'border-transparent', 'shadow-sm');
+
+      const customWrap = document.getElementById('customFoodWrap');
+      if (foodLabel.includes('Something else')) {
+        customWrap.classList.remove('hidden');
+        document.getElementById('customFoodInput').focus();
+      } else {
+        customWrap.classList.add('hidden');
+      }
+
+      validatePage2();
+    };
+
+    window.selectMovie = function(movieLabel, btnEl) {
+      state.subChoice = movieLabel;
+      document.querySelectorAll('.movie-pill').forEach((pill) => {
+        pill.classList.remove('bg-purple-100/70', 'border-lavender', 'shadow-sm');
+        pill.classList.add('bg-purple-50/40', 'border-purple-100');
+        pill.querySelector('.movie-check').classList.add('opacity-0');
+      });
+
+      btnEl.classList.remove('bg-purple-50/40', 'border-purple-100');
+      btnEl.classList.add('bg-purple-100/70', 'border-lavender', 'shadow-sm');
+      btnEl.querySelector('.movie-check').classList.remove('opacity-0');
+
+      validatePage2();
+    };
+
+    window.validatePage2 = function() {
+      const nextBtn = document.getElementById('page2NextBtn');
+      let valid = false;
+
+      if (state.mainOption === 'food') {
+        const hasFood = Boolean(state.subChoice && (
+          state.subChoice.includes('سوشي') ||
+          state.subChoice.includes('شاورما') ||
+          state.subChoice.includes('بيتزا') ||
+          state.subChoice.includes('Something else')
+        ));
+        const customFoodVal = document.getElementById('customFoodInput').value.trim();
+        const restaurantVal = document.getElementById('restaurantInput').value.trim();
+
+        const isCustomOk = !state.subChoice.includes('Something else') || customFoodVal.length > 0;
+        valid = hasFood && isCustomOk && restaurantVal.length > 0;
+      } else if (state.mainOption === 'movie') {
+        valid = Boolean(state.subChoice && (
+          state.subChoice.includes('مطلوب') ||
+          state.subChoice.includes('ولا كان') ||
+          state.subChoice.includes('ليلة باظت')
+        ));
+      } else if (state.mainOption === 'outing') {
+        const cafeVal = document.getElementById('cafeInput').value.trim();
+        valid = cafeVal.length > 0;
+      }
+
+      nextBtn.disabled = !valid;
+    };
+
+    // =========================================================
+    // PAGE 3: DATE & TIME VALIDATION & SUBMIT
+    // =========================================================
+    function initDateMin() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const dateInput = document.getElementById('dateInput');
+      dateInput.min = `${yyyy}-${mm}-${dd}`;
+    }
+
+    window.validatePage3 = function() {
+      const dateVal = document.getElementById('dateInput').value;
+      const timeVal = document.getElementById('timeInput').value;
+      document.getElementById('submitChoiceBtn').disabled = !(dateVal && timeVal);
+    };
+
+    function formatArabicDateTime(dateStr, timeStr) {
+      try {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const [hh, min] = timeStr.split(':').map(Number);
+        const dt = new Date(y, m - 1, d, hh, min);
+        const formattedDate = dt.toLocaleDateString('ar-EG', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long'
+        });
+        const period = hh >= 12 ? 'مساءً' : 'صباحاً';
+        const hour12 = hh % 12 === 0 ? 12 : hh % 12;
+        const formattedTime = `${hour12}:${String(min).padStart(2, '0')} ${period}`;
+        return `${formattedDate} — الساعة ${formattedTime}`;
+      } catch {
+        return `${dateStr} الساعة ${timeStr}`;
+      }
+    }
+
+    function getChoiceDisplayData() {
+      let choiceLabel = '';
+      let detailsLabel = '';
+
+      if (state.mainOption === 'food') {
+        choiceLabel = 'أكلة حلوة 🍽️';
+        const foodText = state.subChoice.includes('Something else')
+          ? state.customFood
+          : state.subChoice;
+        detailsLabel = `${foodText} — مطعم: ${state.place}`;
+      } else if (state.mainOption === 'movie') {
+        choiceLabel = 'فيلم حلو 🎬';
+        detailsLabel = `فيلم: ${state.subChoice}`;
+      } else if (state.mainOption === 'outing') {
+        choiceLabel = 'خروجة لذيذة ☕';
+        detailsLabel = `كافيه: ${state.place}`;
+      }
+
+      return { choiceLabel, detailsLabel };
+    }
+
+    function buildWhatsAppMessage() {
+      const { choiceLabel, detailsLabel } = getChoiceDisplayData();
+      const dateTimeFormatted = formatArabicDateTime(state.date, state.time);
+      let msg = `هاي ✨ قبلت الاعتذار يا سيدي 👑\n\n`;
+      msg += `🌟 اختياري: ${choiceLabel}\n`;
+      msg += `✨ التفاصيل: ${detailsLabel}\n`;
+      msg += `🗓️ الميعاد: ${dateTimeFormatted}\n`;
+      if (state.note) {
+        msg += `💌 ملاحظة: ${state.note}\n`;
+      }
+      msg += `\nمستنية التنفيذ بالحرف! 😌⭐`;
+      return msg;
+    }
+
+    function updateWhatsAppLink() {
+      const waBtn = document.getElementById('whatsappBtn');
+      if (!waBtn) return;
+      const encoded = encodeURIComponent(buildWhatsAppMessage());
+      const cleanPhone = (state.savedWhatsAppPhone || '').replace(/[^\d]/g, '');
+      waBtn.href = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+    }
+
+    window.submitChoice = async function() {
+      const btn = document.getElementById('submitChoiceBtn');
+      const btnText = document.getElementById('submitBtnText');
+      btn.disabled = true;
+      btnText.textContent = 'جاري الحفظ... ✨';
+
+      // Gather final state values
+      if (state.mainOption === 'food') {
+        state.customFood = document.getElementById('customFoodInput').value.trim();
+        state.place = document.getElementById('restaurantInput').value.trim();
+      } else if (state.mainOption === 'outing') {
+        state.subChoice = 'خروجة كافيه ☕';
+        state.place = document.getElementById('cafeInput').value.trim();
+        state.customFood = '';
+      } else {
+        state.place = '';
+        state.customFood = '';
+      }
+
+      state.date = document.getElementById('dateInput').value;
+      state.time = document.getElementById('timeInput').value;
+      state.note = document.getElementById('noteInput').value.trim();
+
+      const { choiceLabel, detailsLabel } = getChoiceDisplayData();
+      const formattedDT = formatArabicDateTime(state.date, state.time);
+
+      // Populate Page 4 summary card
+      document.getElementById('summaryChoice').textContent = choiceLabel;
+      document.getElementById('summaryDetails').textContent = detailsLabel;
+      document.getElementById('summaryDateTime').textContent = formattedDT;
+
+      const noteRow = document.getElementById('summaryNoteRow');
+      if (state.note) {
+        noteRow.classList.remove('hidden');
+        document.getElementById('summaryNote').textContent = state.note;
+      } else {
+        noteRow.classList.add('hidden');
+      }
+
+      updateWhatsAppLink();
+
+      // Save automatically to Firebase Firestore
+      const statusEl = document.getElementById('saveStatusText');
+      if (firebaseReady && currentUser && db) {
+        try {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'apology_responses');
+          await addDoc(colRef, {
+            choice: choiceLabel,
+            mainOption: state.mainOption,
+            subChoice: state.subChoice,
+            customFood: state.customFood,
+            place: state.place,
+            date: state.date,
+            time: state.time,
+            formattedDateTime: formattedDT,
+            note: state.note,
+            createdAt: Date.now()
+          });
+          statusEl.textContent = 'تم حفظ اختيارك بنجاح ✨ تقدري كمان تبعتيه على واتساب فوراً';
+        } catch (err) {
+          console.warn('Could not save to Firestore:', err);
+          statusEl.textContent = 'ابعتي اختيارك على واتساب عشان يوصل فوراً 💌';
+        }
+      } else {
+        statusEl.textContent = 'ابعتي اختيارك على واتساب عشان يوصل فوراً 💌';
+      }
+
+      btn.disabled = false;
+      btnText.textContent = 'تأكيد الاختيار ✨';
+
+      goToPage(4);
+      setTimeout(() => {
+        launchStarConfetti(window.innerWidth / 2, window.innerHeight * 0.3, 34);
+      }, 200);
+    };
+
+    // =========================================================
+    // COPY SUMMARY & TOAST
+    // =========================================================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    window.copySummary = function() {
+      const text = buildWhatsAppMessage();
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ التفاصيل يا كوين ✨');
+      } catch {
+        showToast('حصل خطأ بسيط في النسخ 🙈');
+      }
+      document.body.removeChild(textarea);
+    };
+
+    // =========================================================
+    // HIDDEN ADMIN PANEL (5 quick taps on ✨ OR #admin hash)
+    // =========================================================
+    let tapCount = 0;
+    let tapTimer = null;
+    const secretTrigger = document.getElementById('secretAdminTrigger');
+
+    secretTrigger.addEventListener('click', () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        openAdminModal();
+      }
+    });
+
+    window.openAdminModal = function() {
+      const modal = document.getElementById('adminModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('adminPhoneInput').value = state.savedWhatsAppPhone || '';
+      subscribeToResponses();
+    };
+
+    window.closeAdminModal = function() {
+      const modal = document.getElementById('adminModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (unsubscribeResponses) {
+        unsubscribeResponses();
+        unsubscribeResponses = null;
+      }
+    };
+
+    window.saveAdminPhone = async function() {
+      const input = document.getElementById('adminPhoneInput');
+      const status = document.getElementById('adminPhoneStatus');
+      const cleanPhone = input.value.trim().replace(/[^\d]/g, '');
+
+      state.savedWhatsAppPhone = cleanPhone;
+      updateWhatsAppLink();
+
+      if (!firebaseReady || !currentUser || !db) {
+        status.textContent = 'تم تفعيل الرقم للجلسة الحالية ✨';
+        showToast('تم تحديث رقم واتساب ✨');
+        return;
+      }
+
+      try {
+        const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+        await setDoc(configRef, { whatsappPhone: cleanPhone, updatedAt: Date.now() }, { merge: true });
+        status.textContent = 'تم حفظ رقم واتسابك بنجاح ✨';
+        showToast('تم حفظ الرقم بنجاح ✨');
+      } catch (err) {
+        console.warn('Error saving phone:', err);
+        status.textContent = 'حصل خطأ أثناء الحفظ، جرب تاني.';
+      }
+    };
+
+    function renderResponses(items) {
+      const container = document.getElementById('adminResponsesList');
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-2xl bg-purple-50/40 border border-dashed border-purple-200">
+            <p class="text-2xl mb-1">🌟</p>
+            <p class="text-xs font-semibold text-plumSoft">لسه مفيش إجابات وصلت من أش</p>
+          </div>
+        `;
+        return;
+      }
+
+      // RULE 2: Sort newest first in JS memory
+      items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      container.innerHTML = items.map((item) => {
+        const timeAgo = item.createdAt
+          ? new Date(item.createdAt).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })
+          : '';
+        let detailLine = '';
+        if (item.mainOption === 'food') {
+          const foodName = (item.subChoice || '').includes('Something else') ? item.customFood : item.subChoice;
+          detailLine = `${foodName || ''} — مطعم: ${item.place || 'غير محدد'}`;
+        } else if (item.mainOption === 'movie') {
+          detailLine = `فيلم: ${item.subChoice || ''}`;
+        } else {
+          detailLine = `كافيه: ${item.place || 'غير محدد'}`;
+        }
+
+        return `
+          <div class="rounded-2xl bg-white border border-cardBorder p-4 shadow-sm space-y-2 text-right">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-sm text-plum">${escapeHtml(item.choice || '')}</span>
+              <button
+                type="button"
+                onclick="deleteResponse('${item.id}')"
+                class="text-xs text-roseSoft hover:text-red-500 font-bold px-2 py-1 rounded-lg hover:bg-pink-50 transition-colors"
+              >
+                حذف 🗑️
+              </button>
+            </div>
+            <p class="text-xs font-semibold text-plumSoft">${escapeHtml(detailLine)}</p>
+            <p class="text-xs text-plum font-medium">🗓️ ${escapeHtml(item.formattedDateTime || (item.date + ' ' + item.time))}</p>
+            ${item.note ? `<p class="text-xs bg-purple-50/70 rounded-xl p-2 text-plum">💌 ${escapeHtml(item.note)}</p>` : ''}
+            <p class="text-[10px] text-plumSoft/70 pt-1 border-t border-purple-50">وصلت في: ${escapeHtml(timeAgo)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function subscribeToResponses() {
+      const container = document.getElementById('adminResponsesList');
+      if (!firebaseReady || !currentUser || !db) {
+        container.innerHTML = `<p class="text-xs text-plumSoft text-center py-6">قاعدة البيانات غير متصلة حالياً — لكن زرار واتساب شغال 100% 💌</p>`;
+        return;
+      }
+
+      if (unsubscribeResponses) unsubscribeResponses();
+
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'apology_responses');
+      unsubscribeResponses = onSnapshot(
+        colRef,
+        (snapshot) => {
+          const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderResponses(list);
+        },
+        (error) => {
+          console.warn('Snapshot error:', error);
+          container.innerHTML = `<p class="text-xs text-roseSoft text-center py-6">تعذر تحميل الإجابات حالياً.</p>`;
+        }
+      );
+    }
+
+    window.loadResponses = async function() {
+      if (!firebaseReady || !currentUser || !db) return;
+      try {
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'apology_responses');
+        const snap = await getDocs(colRef);
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderResponses(list);
+        showToast('تم التحديث ✨');
+      } catch (err) {
+        console.warn('Manual refresh failed:', err);
+      }
+    };
+
+    window.deleteResponse = async function(docId) {
+      if (!firebaseReady || !currentUser || !db) return;
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'apology_responses', docId);
+        await deleteDoc(docRef);
+        showToast('تم الحذف 🗑️');
+      } catch (err) {
+        console.warn('Delete failed:', err);
+      }
+    };
+
+    // =========================================================
+    // BOOTSTRAP APP
+    // =========================================================
+    initDateMin();
+    initFirebase().then(() => {
+      if (window.location.hash === '#admin') {
+        openAdminModal();
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#admin') {
+        openAdminModal();
+      }
+    });
+  </script>
+</body>
+</html>
