@@ -536,7 +536,7 @@
           أوامرك كلها هتتنفذ بالحرف.. ومستني اليوم ده بفارغ الصبر ✨
         </p>
 
-        <!-- Ticket Capture Container (Converted to PNG) -->
+        <!-- Ticket Capture Container (Converted to PNG automatically) -->
         <div id="ticketCaptureArea" class="p-2 rounded-3xl bg-gradient-to-br from-[#FFFDF9] via-[#FBF5FF] to-[#FFF5F8] mb-6">
           <div class="rounded-2xl bg-gradient-to-b from-white to-purple-50/40 border border-cardBorder p-5 text-right shadow-sm">
             <div class="flex items-center justify-between pb-3">
@@ -567,7 +567,7 @@
           </div>
         </div>
 
-        <!-- Single Delivery Button: Save Ticket Image & Open WhatsApp -->
+        <!-- Single Delivery Button: Open WhatsApp directly -->
         <button
           id="sendTicketBtn"
           type="button"
@@ -578,7 +578,7 @@
         </button>
 
         <p class="text-[11px] text-plumSoft/75 mt-3 font-tajawal">
-          لما تدوسي الزرار، صورة التذكرة هتتحفظ عندك وهيتفتح واتساب عشان تبعتيها فوراً ✨
+          صورة التذكرة اتحفظت عندك تلقائياً ✨ دوسي على الزرار عشان تبعتيها على واتساب 💌
         </p>
       </section>
 
@@ -950,10 +950,15 @@
       setTimeout(() => {
         launchStarConfetti(window.innerWidth / 2, window.innerHeight * 0.3, 34);
       }, 200);
+
+      // حفظ صورة التذكرة تلقائياً بعد ما الصفحة تظهر بالكامل
+      setTimeout(() => {
+        downloadTicketImage();
+      }, 600);
     }
 
     // =========================================================
-    // CAPTURE TICKET AS PNG & OPEN WHATSAPP DIRECTLY
+    // AUTO-DOWNLOAD TICKET AS PNG & OPEN WHATSAPP DIRECTLY
     // =========================================================
     function showToast(message) {
       const toast = document.getElementById('toast');
@@ -966,14 +971,8 @@
       }, 3000);
     }
 
-    async function sendTicketToWhatsApp() {
-      const btn = document.getElementById('sendTicketBtn');
-      const btnText = document.getElementById('sendTicketBtnText');
+    async function downloadTicketImage() {
       const ticketEl = document.getElementById('ticketCaptureArea');
-
-      btn.disabled = true;
-      btnText.textContent = 'جاري تجهيز صورة التذكرة... ✨';
-
       try {
         const canvas = await html2canvas(ticketEl, {
           scale: 3,
@@ -981,7 +980,6 @@
           backgroundColor: '#FFFDF9'
         });
 
-        // 1. Download the ticket image to the device
         const imgData = canvas.toDataURL('image/png');
         const link = document.createElement('a');
         link.href = imgData;
@@ -990,19 +988,14 @@
         link.click();
         document.body.removeChild(link);
 
-        showToast('تم حفظ صورة التذكرة ✨ ابعتيها على واتساب 💌');
-
-        // 2. Open WhatsApp chat directly to your number
-        setTimeout(() => {
-          window.open(`https://wa.me/${WHATSAPP_PHONE}`, '_blank');
-        }, 700);
+        showToast('تم حفظ صورة التذكرة تلقائياً ✨');
       } catch (err) {
         console.warn('Ticket capture error:', err);
-        window.open(`https://wa.me/${WHATSAPP_PHONE}`, '_blank');
-      } finally {
-        btn.disabled = false;
-        btnText.textContent = 'ابعتي التذكرة على واتساب 💌';
       }
+    }
+
+    function sendTicketToWhatsApp() {
+      window.open(`https://wa.me/${WHATSAPP_PHONE}`, '_blank');
     }
 
     initDateMin();
