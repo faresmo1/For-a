@@ -609,18 +609,13 @@
   </main>
 
   <!-- =========================================================
-       SUBTLE FOOTER WITH HIDDEN ADMIN TRIGGER
+       SUBTLE FOOTER
   ========================================================== -->
   <footer class="relative z-10 py-4 text-center">
-    <button
-      id="secretAdminTrigger"
-      type="button"
-      title="✨"
-      class="inline-flex items-center gap-1 text-xs text-plumSoft/50 hover:text-plumSoft/80 transition-colors px-3 py-1 rounded-full select-none"
-    >
+    <span class="inline-flex items-center gap-1 text-xs text-plumSoft/50 px-3 py-1 rounded-full select-none">
       <span>صُنع بحب لأش</span>
       <span class="text-sm">✨</span>
-    </button>
+    </span>
   </footer>
 
   <!-- =========================================================
@@ -634,93 +629,10 @@
   </div>
 
   <!-- =========================================================
-       HIDDEN ADMIN MODAL ("إجابات الكوين 👑")
+       APPLICATION LOGIC + WEB3FORMS INTEGRATION
   ========================================================== -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-plum/40 backdrop-blur-sm p-4">
-    <div class="glass-card w-full max-w-lg max-h-[88vh] rounded-3xl flex flex-col overflow-hidden bg-white">
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between px-5 py-4 border-b border-cardBorder bg-purple-50/40">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">👑</span>
-          <h3 class="font-extrabold text-lg text-plum">إجابات الكوين</h3>
-        </div>
-        <button
-          type="button"
-          onclick="closeAdminModal()"
-          class="w-8 h-8 rounded-full bg-white border border-cardBorder text-plumSoft hover:text-plum flex items-center justify-center font-bold"
-        >
-          ✕
-        </button>
-      </div>
-
-      <!-- Modal Content -->
-      <div class="p-5 overflow-y-auto space-y-5 flex-1">
-        <!-- WhatsApp Number Config -->
-        <div class="rounded-2xl bg-purple-50/50 border border-cardBorder p-4">
-          <label for="adminPhoneInput" class="block text-xs font-bold text-plum mb-1">
-            رقم واتسابك (بكود الدولة بدون +) 📱
-          </label>
-          <p class="text-[11px] text-plumSoft mb-2.5 font-tajawal">
-            مثال: 201012345678 — لما تحفظه، زرار واتساب عند أش هيفتح شاتك مباشرة!
-          </p>
-          <div class="flex gap-2">
-            <input
-              id="adminPhoneInput"
-              type="tel"
-              dir="ltr"
-              placeholder="2010XXXXXXXX"
-              class="cute-input flex-1 rounded-xl px-3.5 py-2 text-sm text-plum text-left"
-            />
-            <button
-              type="button"
-              onclick="saveAdminPhone()"
-              class="btn-primary px-4 py-2 rounded-xl text-white text-xs font-bold shrink-0"
-            >
-              حفظ ✨
-            </button>
-          </div>
-          <p id="adminPhoneStatus" class="text-[11px] text-plumSoft mt-1.5"></p>
-        </div>
-
-        <!-- Responses List -->
-        <div>
-          <div class="flex items-center justify-between mb-3">
-            <h4 class="font-bold text-sm text-plum">الإجابات اللي وصلت 💌</h4>
-            <button
-              type="button"
-              onclick="loadResponses()"
-              class="text-xs font-bold text-lavender hover:underline flex items-center gap-1"
-            >
-              <span>تحديث</span>
-              <span>🔄</span>
-            </button>
-          </div>
-
-          <div id="adminResponsesList" class="space-y-3">
-            <p class="text-xs text-plumSoft text-center py-6">جاري تحميل الإجابات...</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       APPLICATION LOGIC + FIREBASE FIRESTORE INTEGRATION
-  ========================================================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      getDoc,
-      setDoc,
-      addDoc,
-      getDocs,
-      deleteDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <script>
+    const WEB3FORMS_ACCESS_KEY = "78a4ab69-73d1-49f6-b983-fddbf559ff16";
 
     // =========================================================
     // STATE MANAGEMENT
@@ -733,66 +645,8 @@
       date: '',
       time: '',
       note: '',
-      savedWhatsAppPhone: '' // Fares's phone from Firestore settings
+      savedWhatsAppPhone: '' // لو حابب تحط رقمك هنا بكود الدولة زي 201012345678
     };
-
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let firebaseReady = false;
-    let unsubscribeResponses = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'ash-apology-app';
-
-    // =========================================================
-    // FIREBASE INITIALIZATION (Graceful degradation if offline)
-    // =========================================================
-    async function initFirebase() {
-      try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          console.info('Firebase config not found; running in local/WhatsApp mode.');
-          return;
-        }
-        const firebaseConfig = typeof __firebase_config === 'string'
-          ? JSON.parse(__firebase_config)
-          : __firebase_config;
-
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
-
-        // RULE 3: Authenticate BEFORE any Firestore operation
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
-
-        firebaseReady = true;
-        await fetchSavedPhone();
-      } catch (err) {
-        console.warn('Firebase initialization skipped or offline:', err);
-        firebaseReady = false;
-      }
-    }
-
-    async function fetchSavedPhone() {
-      if (!firebaseReady || !currentUser || !db) return;
-      try {
-        // RULE 1: Strict public path
-        const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
-        const snap = await getDoc(configRef);
-        if (snap.exists() && snap.data().whatsappPhone) {
-          state.savedWhatsAppPhone = snap.data().whatsappPhone;
-          const phoneInput = document.getElementById('adminPhoneInput');
-          if (phoneInput) phoneInput.value = state.savedWhatsAppPhone;
-          updateWhatsAppLink();
-        }
-      } catch (err) {
-        console.warn('Could not fetch saved phone:', err);
-      }
-    }
 
     // =========================================================
     // PAGE 1: DODGING "NO" BUTTON & STAR CONFETTI
@@ -814,11 +668,9 @@
         e.stopPropagation();
       }
 
-      // Update playful label
       noBtn.textContent = noLabels[noDodgeCount % noLabels.length];
       noDodgeCount++;
 
-      // Move to fixed positioning on first dodge so it floats safely within viewport
       if (noBtn.style.position !== 'fixed') {
         const rect = noBtn.getBoundingClientRect();
         noBtn.style.width = Math.min(rect.width, 220) + 'px';
@@ -828,14 +680,12 @@
         noBtn.style.top = rect.top + 'px';
       }
 
-      // Compute safe random bounds inside the viewport
       const btnWidth = noBtn.offsetWidth || 180;
       const btnHeight = noBtn.offsetHeight || 48;
       const pad = 20;
       const maxX = Math.max(pad, window.innerWidth - btnWidth - pad);
       const maxY = Math.max(pad, window.innerHeight - btnHeight - pad);
 
-      // Avoid landing right on top of the Yes button
       const yesRect = yesBtn.getBoundingClientRect();
       let nextX = pad;
       let nextY = pad;
@@ -863,12 +713,10 @@
       noBtn.style.transform = `rotate(${(Math.random() * 10 - 5).toFixed(1)}deg)`;
     }
 
-    // Make "No" button completely unclickable across desktop & mobile touch
     ['mouseenter', 'touchstart', 'pointerdown', 'click', 'focus'].forEach((evt) => {
       noBtn.addEventListener(evt, dodgeNoButton, { passive: false });
     });
 
-    // Gentle star confetti burst
     function launchStarConfetti(originX, originY, count = 24) {
       const symbols = ['✨', '⭐', '🌟', '💫', '✦'];
       for (let i = 0; i < count; i++) {
@@ -890,13 +738,10 @@
       }
     }
 
-    yesBtn.addEventListener('click', (e) => {
+    yesBtn.addEventListener('click', () => {
       const rect = yesBtn.getBoundingClientRect();
       launchStarConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 26);
-
-      // Hide dodging No button cleanly before transitioning
       noBtn.style.display = 'none';
-
       setTimeout(() => {
         goToPage(2);
       }, 420);
@@ -905,14 +750,14 @@
     // =========================================================
     // MULTI-PAGE NAVIGATION
     // =========================================================
-    window.goToPage = function(pageNum) {
+    function goToPage(pageNum) {
       const pages = [1, 2, 3, 4];
       pages.forEach((n) => {
         const el = document.getElementById(`page${n}`);
         if (n === pageNum) {
           el.classList.remove('hidden');
           el.classList.remove('page-enter');
-          void el.offsetWidth; // trigger reflow for smooth animation
+          void el.offsetWidth;
           el.classList.add('page-enter');
         } else {
           el.classList.add('hidden');
@@ -936,15 +781,14 @@
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+    }
 
     // =========================================================
     // PAGE 2: STRICT SINGLE SELECTION LOGIC
     // =========================================================
-    window.selectMainOption = function(optionKey) {
+    function selectMainOption(optionKey) {
       state.mainOption = optionKey;
 
-      // Reset sub-selections when switching main card
       document.querySelectorAll('.option-card').forEach((card) => {
         const key = card.getAttribute('data-option');
         const subPanel = document.getElementById(`sub-${key}`);
@@ -971,9 +815,9 @@
       });
 
       validatePage2();
-    };
+    }
 
-    window.selectFoodType = function(foodLabel, btnEl) {
+    function selectFoodType(foodLabel, btnEl) {
       state.subChoice = foodLabel;
       document.querySelectorAll('.food-pill').forEach((pill) => {
         pill.classList.remove('bg-gradient-to-r', 'from-roseSoft', 'to-lavender', 'text-white', 'border-transparent', 'shadow-sm');
@@ -992,9 +836,9 @@
       }
 
       validatePage2();
-    };
+    }
 
-    window.selectMovie = function(movieLabel, btnEl) {
+    function selectMovie(movieLabel, btnEl) {
       state.subChoice = movieLabel;
       document.querySelectorAll('.movie-pill').forEach((pill) => {
         pill.classList.remove('bg-purple-100/70', 'border-lavender', 'shadow-sm');
@@ -1007,9 +851,9 @@
       btnEl.querySelector('.movie-check').classList.remove('opacity-0');
 
       validatePage2();
-    };
+    }
 
-    window.validatePage2 = function() {
+    function validatePage2() {
       const nextBtn = document.getElementById('page2NextBtn');
       let valid = false;
 
@@ -1037,7 +881,7 @@
       }
 
       nextBtn.disabled = !valid;
-    };
+    }
 
     // =========================================================
     // PAGE 3: DATE & TIME VALIDATION & SUBMIT
@@ -1051,11 +895,11 @@
       dateInput.min = `${yyyy}-${mm}-${dd}`;
     }
 
-    window.validatePage3 = function() {
+    function validatePage3() {
       const dateVal = document.getElementById('dateInput').value;
       const timeVal = document.getElementById('timeInput').value;
       document.getElementById('submitChoiceBtn').disabled = !(dateVal && timeVal);
-    };
+    }
 
     function formatArabicDateTime(dateStr, timeStr) {
       try {
@@ -1121,13 +965,12 @@
         : `https://wa.me/?text=${encoded}`;
     }
 
-    window.submitChoice = async function() {
+    async function submitChoice() {
       const btn = document.getElementById('submitChoiceBtn');
       const btnText = document.getElementById('submitBtnText');
       btn.disabled = true;
-      btnText.textContent = 'جاري الحفظ... ✨';
+      btnText.textContent = 'جاري الإرسال... ✨';
 
-      // Gather final state values
       if (state.mainOption === 'food') {
         state.customFood = document.getElementById('customFoodInput').value.trim();
         state.place = document.getElementById('restaurantInput').value.trim();
@@ -1162,29 +1005,33 @@
 
       updateWhatsAppLink();
 
-      // Save automatically to Firebase Firestore
+      // Send automatically to email via Web3Forms
       const statusEl = document.getElementById('saveStatusText');
-      if (firebaseReady && currentUser && db) {
-        try {
-          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'apology_responses');
-          await addDoc(colRef, {
-            choice: choiceLabel,
-            mainOption: state.mainOption,
-            subChoice: state.subChoice,
-            customFood: state.customFood,
-            place: state.place,
-            date: state.date,
-            time: state.time,
-            formattedDateTime: formattedDT,
-            note: state.note,
-            createdAt: Date.now()
-          });
-          statusEl.textContent = 'تم حفظ اختيارك بنجاح ✨ تقدري كمان تبعتيه على واتساب فوراً';
-        } catch (err) {
-          console.warn('Could not save to Firestore:', err);
+      try {
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY,
+            subject: "إجابة الكوين أش 👑✨",
+            from_name: "موقع الصلح لأش ✨",
+            "الاختيار": choiceLabel,
+            "التفاصيل": detailsLabel,
+            "الميعاد": formattedDT,
+            "ملاحظات الكوين": state.note || "لا توجد ملاحظات"
+          })
+        });
+        const result = await response.json();
+        if (result.success) {
+          statusEl.textContent = 'تم إرسال اختيارك بنجاح ✨ وتقدري كمان تبعتيه على واتساب فوراً 💌';
+        } else {
           statusEl.textContent = 'ابعتي اختيارك على واتساب عشان يوصل فوراً 💌';
         }
-      } else {
+      } catch (err) {
+        console.warn('Web3Forms error:', err);
         statusEl.textContent = 'ابعتي اختيارك على واتساب عشان يوصل فوراً 💌';
       }
 
@@ -1195,7 +1042,7 @@
       setTimeout(() => {
         launchStarConfetti(window.innerWidth / 2, window.innerHeight * 0.3, 34);
       }, 200);
-    };
+    }
 
     // =========================================================
     // COPY SUMMARY & TOAST
@@ -1211,7 +1058,7 @@
       }, 2400);
     }
 
-    window.copySummary = function() {
+    function copySummary() {
       const text = buildWhatsAppMessage();
       const textarea = document.createElement('textarea');
       textarea.value = text;
@@ -1226,188 +1073,9 @@
         showToast('حصل خطأ بسيط في النسخ 🙈');
       }
       document.body.removeChild(textarea);
-    };
-
-    // =========================================================
-    // HIDDEN ADMIN PANEL (5 quick taps on ✨ OR #admin hash)
-    // =========================================================
-    let tapCount = 0;
-    let tapTimer = null;
-    const secretTrigger = document.getElementById('secretAdminTrigger');
-
-    secretTrigger.addEventListener('click', () => {
-      tapCount++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
-      if (tapCount >= 5) {
-        tapCount = 0;
-        openAdminModal();
-      }
-    });
-
-    window.openAdminModal = function() {
-      const modal = document.getElementById('adminModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.getElementById('adminPhoneInput').value = state.savedWhatsAppPhone || '';
-      subscribeToResponses();
-    };
-
-    window.closeAdminModal = function() {
-      const modal = document.getElementById('adminModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      if (unsubscribeResponses) {
-        unsubscribeResponses();
-        unsubscribeResponses = null;
-      }
-    };
-
-    window.saveAdminPhone = async function() {
-      const input = document.getElementById('adminPhoneInput');
-      const status = document.getElementById('adminPhoneStatus');
-      const cleanPhone = input.value.trim().replace(/[^\d]/g, '');
-
-      state.savedWhatsAppPhone = cleanPhone;
-      updateWhatsAppLink();
-
-      if (!firebaseReady || !currentUser || !db) {
-        status.textContent = 'تم تفعيل الرقم للجلسة الحالية ✨';
-        showToast('تم تحديث رقم واتساب ✨');
-        return;
-      }
-
-      try {
-        const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
-        await setDoc(configRef, { whatsappPhone: cleanPhone, updatedAt: Date.now() }, { merge: true });
-        status.textContent = 'تم حفظ رقم واتسابك بنجاح ✨';
-        showToast('تم حفظ الرقم بنجاح ✨');
-      } catch (err) {
-        console.warn('Error saving phone:', err);
-        status.textContent = 'حصل خطأ أثناء الحفظ، جرب تاني.';
-      }
-    };
-
-    function renderResponses(items) {
-      const container = document.getElementById('adminResponsesList');
-      if (!items.length) {
-        container.innerHTML = `
-          <div class="text-center py-8 px-4 rounded-2xl bg-purple-50/40 border border-dashed border-purple-200">
-            <p class="text-2xl mb-1">🌟</p>
-            <p class="text-xs font-semibold text-plumSoft">لسه مفيش إجابات وصلت من أش</p>
-          </div>
-        `;
-        return;
-      }
-
-      // RULE 2: Sort newest first in JS memory
-      items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      container.innerHTML = items.map((item) => {
-        const timeAgo = item.createdAt
-          ? new Date(item.createdAt).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })
-          : '';
-        let detailLine = '';
-        if (item.mainOption === 'food') {
-          const foodName = (item.subChoice || '').includes('Something else') ? item.customFood : item.subChoice;
-          detailLine = `${foodName || ''} — مطعم: ${item.place || 'غير محدد'}`;
-        } else if (item.mainOption === 'movie') {
-          detailLine = `فيلم: ${item.subChoice || ''}`;
-        } else {
-          detailLine = `كافيه: ${item.place || 'غير محدد'}`;
-        }
-
-        return `
-          <div class="rounded-2xl bg-white border border-cardBorder p-4 shadow-sm space-y-2 text-right">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-sm text-plum">${escapeHtml(item.choice || '')}</span>
-              <button
-                type="button"
-                onclick="deleteResponse('${item.id}')"
-                class="text-xs text-roseSoft hover:text-red-500 font-bold px-2 py-1 rounded-lg hover:bg-pink-50 transition-colors"
-              >
-                حذف 🗑️
-              </button>
-            </div>
-            <p class="text-xs font-semibold text-plumSoft">${escapeHtml(detailLine)}</p>
-            <p class="text-xs text-plum font-medium">🗓️ ${escapeHtml(item.formattedDateTime || (item.date + ' ' + item.time))}</p>
-            ${item.note ? `<p class="text-xs bg-purple-50/70 rounded-xl p-2 text-plum">💌 ${escapeHtml(item.note)}</p>` : ''}
-            <p class="text-[10px] text-plumSoft/70 pt-1 border-t border-purple-50">وصلت في: ${escapeHtml(timeAgo)}</p>
-          </div>
-        `;
-      }).join('');
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function subscribeToResponses() {
-      const container = document.getElementById('adminResponsesList');
-      if (!firebaseReady || !currentUser || !db) {
-        container.innerHTML = `<p class="text-xs text-plumSoft text-center py-6">قاعدة البيانات غير متصلة حالياً — لكن زرار واتساب شغال 100% 💌</p>`;
-        return;
-      }
-
-      if (unsubscribeResponses) unsubscribeResponses();
-
-      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'apology_responses');
-      unsubscribeResponses = onSnapshot(
-        colRef,
-        (snapshot) => {
-          const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderResponses(list);
-        },
-        (error) => {
-          console.warn('Snapshot error:', error);
-          container.innerHTML = `<p class="text-xs text-roseSoft text-center py-6">تعذر تحميل الإجابات حالياً.</p>`;
-        }
-      );
-    }
-
-    window.loadResponses = async function() {
-      if (!firebaseReady || !currentUser || !db) return;
-      try {
-        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'apology_responses');
-        const snap = await getDocs(colRef);
-        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderResponses(list);
-        showToast('تم التحديث ✨');
-      } catch (err) {
-        console.warn('Manual refresh failed:', err);
-      }
-    };
-
-    window.deleteResponse = async function(docId) {
-      if (!firebaseReady || !currentUser || !db) return;
-      try {
-        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'apology_responses', docId);
-        await deleteDoc(docRef);
-        showToast('تم الحذف 🗑️');
-      } catch (err) {
-        console.warn('Delete failed:', err);
-      }
-    };
-
-    // =========================================================
-    // BOOTSTRAP APP
-    // =========================================================
     initDateMin();
-    initFirebase().then(() => {
-      if (window.location.hash === '#admin') {
-        openAdminModal();
-      }
-    });
-
-    window.addEventListener('hashchange', () => {
-      if (window.location.hash === '#admin') {
-        openAdminModal();
-      }
-    });
   </script>
 </body>
 </html>
